@@ -1,0 +1,8 @@
+DirectoryIndex index.php
+<FilesMatch "^(config(\..*)?|content|layout)\.php$">
+    Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^.+$ index.php?view=404 [END]
