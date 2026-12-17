@@ -197,7 +197,7 @@ if ($method === 'POST') {
     } catch (PDOException $exception) {
         error_log($exception->getMessage());
         http_response_code(503);
-        $error = 'База данных недоступна. Проверьте импорт database.sql и настройки подключения.';
+        $error = 'Не удалось выполнить действие. Попробуйте ещё раз позже.';
     }
 }
 
@@ -225,7 +225,7 @@ if ($view === 'account' && $member) {
     } catch (PDOException $exception) {
         error_log($exception->getMessage());
         http_response_code(503);
-        $error = 'База данных недоступна.';
+        $error = 'Не удалось загрузить личный кабинет. Попробуйте ещё раз позже.';
     }
 }
 

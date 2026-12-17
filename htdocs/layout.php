@@ -23,7 +23,8 @@ if ($view === 'search' && validLength($search, 1, 100)) {
         }
     }
 }
-$socials = ['telegram' => ['Telegram', '↗'], 'vk' => ['ВКонтакте', 'ВК']];
+$socials = ['telegram' => ['Telegram', 'ТГ'], 'vk' => ['ВКонтакте', 'ВК']];
+$socialLinks = array_intersect_key(array_filter($studio), $socials);
 ?>
 <!doctype html>
 <html lang="ru" data-access="off">
@@ -99,7 +100,7 @@ $socials = ['telegram' => ['Telegram', '↗'], 'vk' => ['ВКонтакте', '�
             <?php if ($error !== ''): ?><p class="notice error" role="alert"><?= h($error) ?></p><?php endif; ?>
 
             <?php if ($view === 'workshops'): ?>
-                <p class="intro">Пять занятий для тех, кто хочет попробовать новое ремесло. Стоимость указана для демонстрационной версии.</p>
+                <p class="intro">Выберите мастер-класс и оставьте заявку на удобную дату. Для первого занятия опыт не нужен.</p>
                 <div class="workshop-grid">
                     <?php foreach ($content['workshops'] as $slug => [$name, $time, $price, $description]): ?>
                         <article class="workshop" id="<?= h($slug) ?>">
@@ -133,9 +134,13 @@ $socials = ['telegram' => ['Telegram', '↗'], 'vk' => ['ВКонтакте', '�
                     <div>
                         <h2>Как связаться</h2>
                         <dl class="contacts">
-                            <dt>Адрес</dt><dd><?= h($studio['address'] ?: 'Москва, точный адрес уточняется') ?></dd>
-                            <dt>Телефон</dt><dd><?= h($studio['phone'] ?: 'Оставьте заявку для связи') ?></dd>
-                            <dt>Электронная почта</dt><dd><?= h($studio['email'] ?: 'Будет указана после подтверждения') ?></dd>
+                            <dt>Где мы</dt><dd><?= h($studio['address'] ?: 'Москва') ?></dd>
+                            <?php if ($studio['phone'] !== ''): ?>
+                                <dt>Телефон</dt><dd><a href="tel:<?= h(preg_replace('/[^0-9+]/', '', $studio['phone'])) ?>"><?= h($studio['phone']) ?></a></dd>
+                            <?php endif; ?>
+                            <?php if ($studio['email'] !== ''): ?>
+                                <dt>Электронная почта</dt><dd><a href="mailto:<?= h($studio['email']) ?>"><?= h($studio['email']) ?></a></dd>
+                            <?php endif; ?>
                             <dt>График</dt><dd>По предварительной записи</dd>
                         </dl>
                         <a class="button" href="<?= h(linkTo('booking')) ?>">Перейти к записи</a>
@@ -179,7 +184,6 @@ $socials = ['telegram' => ['Telegram', '↗'], 'vk' => ['ВКонтакте', '�
                         <label>Количество гостей<input type="number" name="guests" min="1" max="50" required value="<?= h(field($_POST, 'guests')) ?>"></label>
                     <?php endif; ?>
                     <label>Комментарий<textarea name="comment" rows="3" maxlength="1000"><?= h(field($_POST, 'comment')) ?></textarea></label>
-                    <p class="meta">Учебная версия. Для проверки используйте тестовые контактные данные.</p>
                     <button class="button" type="submit">Отправить заявку</button>
                 </form>
 
@@ -269,16 +273,14 @@ $socials = ['telegram' => ['Telegram', '↗'], 'vk' => ['ВКонтакте', '�
     <div class="shell footer-inner">
         <a class="brand" href="<?= h(linkTo('home')) ?>">Hands Easy</a>
         <a href="<?= h(linkTo('sitemap')) ?>">Карта сайта</a>
-        <div class="socials" aria-label="Социальные сети">
-            <?php foreach ($socials as $key => [$name, $icon]): ?>
-                <?php if ($studio[$key]): ?>
-                    <a href="<?= h($studio[$key]) ?>" aria-label="<?= h($name) ?>"><?= h($icon) ?></a>
-                <?php else: ?>
-                    <span title="<?= h($name . ' — ссылка появится после подтверждения') ?>" aria-label="<?= h($name . ' — адрес уточняется') ?>"><?= h($icon) ?></span>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </div>
-        <small>Учебный проект</small>
+        <?php if ($socialLinks): ?>
+            <nav class="socials" aria-label="Социальные сети">
+                <?php foreach ($socialLinks as $key => $url): ?>
+                    <?php [$name, $icon] = $socials[$key]; ?>
+                    <a href="<?= h($url) ?>" aria-label="<?= h($name) ?>"><?= h($icon) ?></a>
+                <?php endforeach; ?>
+            </nav>
+        <?php endif; ?>
     </div>
 </footer>
 </body>
